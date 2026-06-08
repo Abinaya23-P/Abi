@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Login & Hearts</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Matrix Canvas Background */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Login Container */
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 255, 70, 0.5);
+            width: 320px;
+            text-align: center;
+            z-index: 2;
+            transition: all 0.5s ease;
+            border: 2px solid #00ff46;
+        }
+
+        .login-container h2 {
+            margin-bottom: 20px;
+            color: #111;
+            font-weight: bold;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .input-group input:focus {
+            border-color: #00ff46;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #000;
+            border: 2px solid #00ff46;
+            color: #00ff46;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background-color: #00ff46;
+            color: #000;
+            box-shadow: 0 0 15px #00ff46;
+        }
+
+        .error-msg {
+            color: red;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Welcome Screen (Hidden initially) */
+        .welcome-screen {
+            display: none;
+            text-align: center;
+            z-index: 2;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+
+        .welcome-screen h1 {
+            font-size: 4.5rem;
+            color: #ff4d6d;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.8), 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Heart Falling Animation */
+        .heart {
+            position: absolute;
+            top: -20px;
+            font-size: 24px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 2;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) translateX(80px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="c"></canvas>
+
+    <div class="login-container" id="loginCard">
+        <h2>System Login</h2>
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter any name">
+        </div>
+        <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter any password">
+        </div>
+        <button onclick="checkLogin()">Access System</button>
+        <p class="error-msg" id="errorMsg">Please enter Username and Password!</p>
+    </div>
+
+    <div class="welcome-screen" id="welcomeScreen">
+        <h1>❤️ Sakthi ❤️</h1>
+    </div>
+
+    <script>
+        // --- MATRIX RAIN CODE (From CodePen Link) ---
+        var c = document.getElementById("c");
+        var ctx = c.getContext("2d");
+
+        c.height = window.innerHeight;
+        c.width = window.innerWidth;
+
+        var matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%";
+        matrix = matrix.split("");
+
+        var font_size = 10;
+        var columns = c.width/font_size; 
+        var drops = [];
+        for(var x = 0; x < columns; x++)
+            drops[x] = 1; 
+
+        function draw() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.04)";
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            ctx.fillStyle = "#00FF46"; // Green text
+            ctx.font = font_size + "px arial";
+            
+            for(var i = 0; i < drops.length; i++) {
+                var text = matrix[Math.floor(Math.random()*matrix.length)];
+                ctx.fillText(text, i*font_size, drops[i]*font_size);
+                
+                if(drops[i]*font_size > c.height && Math.random() > 0.975)
+                    drops[i] = 0;
+                
+                drops[i]++;
+            }
+        }
+
+        // Matrix rain running interval variable
+        var matrixInterval = setInterval(draw, 35);
+
+        window.addEventListener('resize', function() {
+            c.height = window.innerHeight;
+            c.width = window.innerWidth;
+            columns = c.width/font_size;
+            drops = [];
+            for(var x = 0; x < columns; x++)
+                drops[x] = 1;
+        });
+
+
+        // --- LOGIN & HEARTS FALL LOGIC ---
+        function checkLogin() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+
+            // Neenga ketta madhiri empty-aa illama ethu potalum login aagum
+            if (user !== "" && pass !== "") {
+                
+                // 1. Matrix Background-a stop panni canvas-a remove panrom
+                clearInterval(matrixInterval);
+                c.style.display = 'none';
+                
+                // 2. Background color-a romantic soft pink-ku mathrom
+                document.body.style.background = "linear-gradient(135deg, #ffe5ec, #ffc2d1)";
+
+                // 3. Login box-a hide panni, Sakthi name kaatrom
+                document.getElementById('loginCard').style.display = 'none';
+                document.getElementById('welcomeScreen').style.display = 'block';
+
+                // 4. Hearts fall aaga start panniduvom
+                setInterval(createHeart, 250);
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            const heartEmojis = ['❤️', '💖', '💝', '💕', '💗'];
+            heart.innerText = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.fontSize = Math.random() * 20 + 20 + "px";
+            heart.style.animationDuration = Math.random() * 3 + 2 + "s";
+
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
